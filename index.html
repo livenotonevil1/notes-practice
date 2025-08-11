@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Notes & Reminders</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .add-note-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .add-note-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .note-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+        }
+
+        .note-card.urgent {
+            border-left: 5px solid #ff4757;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+            50% { box-shadow: 0 8px 32px rgba(255, 71, 87, 0.3); }
+        }
+
+        .note-title {
+            width: 100%;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            background: transparent;
+            color: #2c3e50;
+            outline: none;
+            border-bottom: 2px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+
+        .note-title:focus {
+            border-bottom-color: #667eea;
+        }
+
+        .note-content {
+            width: 100%;
+            min-height: 120px;
+            border: none;
+            resize: vertical;
+            font-size: 14px;
+            line-height: 1.6;
+            background: transparent;
+            color: #34495e;
+            outline: none;
+            margin-bottom: 15px;
+            font-family: inherit;
+        }
+
+        .note-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .note-meta input, .note-meta select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 12px;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .note-meta input:focus, .note-meta select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .priority-high { border-color: #ff4757 !important; }
+        .priority-medium { border-color: #ffa502 !important; }
+        .priority-low { border-color: #2ed573 !important; }
+
+        .note-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .delete-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #ff3742;
+            transform: scale(1.05);
+        }
+
+        .note-status {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .status-active { background: #2ed573; color: white; }
+        .status-completed { background: #747d8c; color: white; }
+        .status-overdue { background: #ff4757; color: white; }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.2);
+            padding: 15px 25px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: white;
+            opacity: 0.8;
+            font-size: 18px;
+            margin: 50px 0;
+        }
+
+        @media (max-width: 768px) {
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .note-meta {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                gap: 15px;
+            }
+            
+            .stat-card {
+                padding: 10px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 My Notes & Reminders</h1>
+            <p>Stay organized and never miss important deadlines!</p>
+        </div>
+
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <span class="stat-number" id="totalNotes">0</span>
+                <span class="stat-label">Total Notes</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="activeNotes">0</span>
+                <span class="stat-label">Active</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="completedNotes">0</span>
+                <span class="stat-label">Completed</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="overdueNotes">0</span>
+                <span class="stat-label">Overdue</span>
+            </div>
+        </div>
+
+        <button class="add-note-btn" onclick="addNote()">+ Add New Note</button>
+
+        <div class="notes-grid" id="notesContainer">
+            <div class="empty-state" id="emptyState">
+                <p>🌟 No notes yet! Click "Add New Note" to get started.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let notes = [];
+        let noteIdCounter = 1;
+
+        function addNote() {
+            const note = {
+                id: noteIdCounter++,
+                title: 'New Note',
+                content: '',
+                deadline: '',
+                priority: 'medium',
+                category: 'general',
+                status: 'active',
+                createdAt: new Date().toISOString().split('T')[0]
+            };
+            
+            notes.push(note);
+            renderNotes();
+            updateStats();
+            
+            // Focus on the new note's title
+            setTimeout(() => {
+                const newNoteTitle = document.querySelector(`[data-note-id="${note.id}"] .note-title`);
+                if (newNoteTitle) {
+                    newNoteTitle.focus();
+                    newNoteTitle.select();
+                }
+            }, 100);
+        }
+
+        function deleteNote(id) {
+            if (confirm('Are you sure you want to delete this note?')) {
+                notes = notes.filter(note => note.id !== id);
+                renderNotes();
+                updateStats();
+            }
+        }
+
+        function updateNote(id, field, value) {
+            const note = notes.find(n => n.id === id);
+            if (note) {
+                note[field] = value;
+                updateStats();
+                renderNotes(); // Re-render to update status colors
+            }
+        }
+
+        function getStatus(note) {
+            if (note.status === 'completed') return 'completed';
+            if (note.deadline && new Date(note.deadline) < new Date()) return 'overdue';
+            return 'active';
+        }
+
+        function isUrgent(note) {
+            if (!note.deadline) return false;
+            const deadline = new Date(note.deadline);
+            const today = new Date();
+            const diffDays = Math.ceil((deadline - today) / (1000 * 60 * 60 * 24));
+            return diffDays <= 2 && diffDays >= 0 && note.priority === 'high';
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('notesContainer');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (notes.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            } else {
+                emptyState.style.display = 'none';
+            }
+            
+            // Sort notes by priority and deadline
+            const sortedNotes = [...notes].sort((a, b) => {
+                const priorityOrder = { high: 3, medium: 2, low: 1 };
+                if (priorityOrder[a.priority] !== priorityOrder[b.priority]) {
+                    return priorityOrder[b.priority] - priorityOrder[a.priority];
+                }
+                if (a.deadline && b.deadline) {
+                    return new Date(a.deadline) - new Date(b.deadline);
+                }
+                return 0;
+            });
+            
+            container.innerHTML = sortedNotes.map(note => {
+                const status = getStatus(note);
+                const urgent = isUrgent(note);
+                
+                return `
+                    <div class="note-card ${urgent ? 'urgent' : ''}" data-note-id="${note.id}">
+                        <input type="text" 
+                               class="note-title" 
+                               value="${note.title}"
+                               onchange="updateNote(${note.id}, 'title', this.value)"
+                               placeholder="Enter note title...">
+                        
+                        <textarea class="note-content" 
+                                  onchange="updateNote(${note.id}, 'content', this.value)"
+                                  placeholder="Write your note here...">${note.content}</textarea>
+                        
+                        <div class="note-meta">
+                            <input type="date" 
+                                   value="${note.deadline}"
+                                   onchange="updateNote(${note.id}, 'deadline', this.value)"
+                                   title="Deadline">
+                            
+                            <select onchange="updateNote(${note.id}, 'priority', this.value)"
+                                    class="priority-${note.priority}">
+                                <option value="low" ${note.priority === 'low' ? 'selected' : ''}>🟢 Low Priority</option>
+                                <option value="medium" ${note.priority === 'medium' ? 'selected' : ''}>🟡 Medium Priority</option>
+                                <option value="high" ${note.priority === 'high' ? 'selected' : ''}>🔴 High Priority</option>
+                            </select>
+                            
+                            <input type="text" 
+                                   value="${note.category}"
+                                   onchange="updateNote(${note.id}, 'category', this.value)"
+                                   placeholder="Category (e.g., Work, Personal)">
+                            
+                            <select onchange="updateNote(${note.id}, 'status', this.value)">
+                                <option value="active" ${note.status === 'active' ? 'selected' : ''}>📝 Active</option>
+                                <option value="completed" ${note.status === 'completed' ? 'selected' : ''}>✅ Completed</option>
+                            </select>
+                        </div>
+                        
+                        <div class="note-actions">
+                            <span class="note-status status-${status}">${status.toUpperCase()}</span>
+                            <button class="delete-btn" onclick="deleteNote(${note.id})">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            const total = notes.length;
+            const active = notes.filter(n => getStatus(n) === 'active').length;
+            const completed = notes.filter(n => getStatus(n) === 'completed').length;
+            const overdue = notes.filter(n => getStatus(n) === 'overdue').length;
+            
+            document.getElementById('totalNotes').textContent = total;
+            document.getElementById('activeNotes').textContent = active;
+            document.getElementById('completedNotes').textContent = completed;
+            document.getElementById('overdueNotes').textContent = overdue;
+        }
+
+        // Check for urgent deadlines every minute
+        setInterval(() => {
+            renderNotes();
+        }, 60000);
+
+        // Initialize the app
+        renderNotes();
+        updateStats();
+
+        // Show a welcome message for first-time users
+        setTimeout(() => {
+            if (notes.length === 0) {
+                const welcome = confirm('Welcome to your Notes & Reminders app! Would you like me to create a sample note to show you how it works?');
+                if (welcome) {
+                    const sampleNote = {
+                        id: noteIdCounter++,
+                        title: '🎯 Sample Note - Try editing me!',
+                        content: 'This is how your notes will look. You can:\n\n• Edit the title and content directly\n• Set deadlines and priorities\n• Organize with categories\n• Mark as completed when done\n\nTry changing the deadline to tomorrow to see the urgency feature!',
+                        deadline: new Date(Date.now() + 86400000).toISOString().split('T')[0], // Tomorrow
+                        priority: 'high',
+                        category: 'Tutorial',
+                        status: 'active',
+                        createdAt: new Date().toISOString().split('T')[0]
+                    };
+                    notes.push(sampleNote);
+                    renderNotes();
+                    updateStats();
+                }
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
